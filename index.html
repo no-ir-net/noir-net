@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR NET</title>
+
+<style>
+body {
+    margin:0;
+    font-family: monospace;
+    background:black;
+    color:#ff003c;
+}
+
+.glow {
+    text-shadow:0 0 10px #ff003c;
+}
+
+.center {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    flex-direction:column;
+}
+
+input, button {
+    padding:10px;
+    margin:5px;
+    border:1px solid #ff003c;
+    background:#111;
+    color:#ff003c;
+}
+
+#app {
+    display:none;
+    padding:15px;
+}
+
+.box {
+    border:1px solid #ff003c;
+    padding:10px;
+    margin:10px 0;
+}
+
+.chat {
+    height:200px;
+    overflow:auto;
+    background:#111;
+    padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="center">
+    <h1 class="glow">NOIR NET</h1>
+    <input id="user" placeholder="Enter Codename">
+    <button onclick="enter()">Enter Network</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+    <h2 class="glow">Intel Network</h2>
+
+    <div class="box">
+        <input id="title" placeholder="Intel Title"><br>
+        <input id="content" placeholder="Intel Content"><br>
+        <button onclick="post()">Broadcast</button>
+    </div>
+
+    <div class="box">
+        <h3>Live Intel Feed</h3>
+        <div id="feed"></div>
+    </div>
+
+    <div class="box">
+        <h3>Secure Chat</h3>
+        <div class="chat" id="chat"></div>
+        <input id="msg" placeholder="Message">
+        <button onclick="send()">Send</button>
+    </div>
+
+</div>
+
+<script>
+let user = "";
+
+function enter() {
+    user = document.getElementById("user").value;
+    if(!user) return;
+
+    document.getElementById("login").style.display="none";
+    document.getElementById("app").style.display="block";
+
+    load();
+    loadChat();
+}
+
+/* ---------- INTEL ---------- */
+
+function post() {
+    let title = document.getElementById("title").value;
+    let content = document.getElementById("content").value;
+
+    if(!title || !content) return;
+
+    let data = JSON.parse(localStorage.getItem("posts") || "[]");
+
+    data.unshift({
+        user,
+        title,
+        content,
+        time: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("posts", JSON.stringify(data));
+
+    document.getElementById("title").value="";
+    document.getElementById("content").value="";
+
+    load();
+}
+
+function load() {
+    let data = JSON.parse(localStorage.getItem("posts") || "[]");
+
+    document.getElementById("feed").innerHTML =
+    data.map(p => `
+        <div class="box">
+            <b>${p.title}</b><br>
+            ${p.content}<br>
+            <small>${p.user} | ${p.time}</small>
+        </div>
+    `).join("");
+}
+
+/* ---------- CHAT ---------- */
+
+function send() {
+    let msg = document.getElementById("msg").value;
+    if(!msg) return;
+
+    let chat = JSON.parse(localStorage.getItem("chat") || "[]");
+
+    chat.push({
+        user,
+        msg
+    });
+
+    localStorage.setItem("chat", JSON.stringify(chat));
+
+    document.getElementById("msg").value="";
+
+    loadChat();
+}
+
+function loadChat() {
+    let chat = JSON.parse(localStorage.getItem("chat") || "[]");
+
+    document.getElementById("chat").innerHTML =
+    chat.map(c => `<div><b>${c.user}:</b> ${c.msg}</div>`).join("");
+}
+</script>
+
+</body>
+</html>
